@@ -74,6 +74,28 @@ test('the language switcher is visible in the header of every page, links to the
   }
 });
 
+test('desktop and mobile share destination navigation on every localized page', () => {
+  const destinations = ['private-guide-lima', 'brazil-private-journeys', 'nightlife-solo-travel'];
+  const labels = {
+    en: ['Lima Tours', 'Brazil Tours', 'Nightlife Guide'],
+    es: ['Tours en Lima', 'Tours en Brasil', 'Guía nocturna'],
+    pt: ['Passeios em Lima', 'Passeios no Brasil', 'Guia de vida noturna'],
+  };
+  for (const lang of langs) for (const route of routes) {
+    const html = pages[`${lang}:${route}`];
+    for (const block of ['primary-nav', 'mobile-nav']) {
+      const nav = html.match(new RegExp(`<!--i18n:${block}-->(.*?)<!--/i18n:${block}-->`, 's'))?.[1];
+      assert(nav, `${lang}:${route} missing ${block}`);
+      const links = [...nav.matchAll(/<a href="([^"]+)"( aria-current="page")?>([^<]+)<\/a>/g)];
+      assert.deepEqual(links.map((m) => m[1]), destinations.map((target) => pathFor(lang, target)));
+      assert.deepEqual(links.map((m) => m[3]), labels[lang]);
+      assert.deepEqual(links.map((m) => Boolean(m[2])), destinations.map((target) => target === route));
+    }
+    assert.match(html, /class="menu-cta" href="https:\/\/wa\.me\//, 'page-specific mobile WhatsApp CTA remains');
+    assert.match(html, /class="nav-cta" href="https:\/\/wa\.me\//, 'page-specific desktop WhatsApp CTA remains');
+  }
+});
+
 test('localized pages link only to localized pages and every internal link resolves', () => {
   for (const lang of localized) for (const route of routes) {
     const html = pages[`${lang}:${route}`];

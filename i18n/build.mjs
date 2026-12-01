@@ -287,6 +287,18 @@ const BLOCK = (name, html) => `<!--i18n:${name}-->${html}<!--/i18n:${name}-->`;
 const BLOCK_RE = /<!--i18n:([\w-]+)-->[\s\S]*?<!--\/i18n:\1-->/g;
 const stripBlocks = (html) => html.replace(BLOCK_RE, '');
 
+const PRIMARY_NAV = [
+  ['private-guide-lima', { en: 'Lima Tours', es: 'Tours en Lima', pt: 'Passeios em Lima' }],
+  ['brazil-private-journeys', { en: 'Brazil Tours', es: 'Tours en Brasil', pt: 'Passeios no Brasil' }],
+  ['nightlife-solo-travel', { en: 'Nightlife Guide', es: 'Guía nocturna', pt: 'Guia de vida noturna' }],
+];
+
+function primaryNavLinks(lang, route) {
+  return PRIMARY_NAV.map(([target, label]) =>
+    `<a href="${pathFor(lang, target)}"${route === target ? ' aria-current="page"' : ''}>${label[lang]}</a>`,
+  ).join('');
+}
+
 function flag(code) {
   return `<img src="/assets/flags/${code}.svg" alt="" width="24" height="16" decoding="async">`;
 }
@@ -330,6 +342,14 @@ function inject(html, lang, route) {
   const header = out.indexOf('<header class="site-header">');
   if (header < 0) throw new Error(`${route || 'home'}: no site header to anchor the promotion banner`);
   out = out.slice(0, header) + promoBlock(lang) + out.slice(header);
+  const links = primaryNavLinks(lang, route);
+  const desktopNav = '<div class="nav-links"></div>';
+  const mobileCta = /(<div class="site-menu-panel">\s*<a class="menu-cta"[^>]*>[\s\S]*?<\/a>)/;
+  if (!out.includes(desktopNav) || !mobileCta.test(out)) {
+    throw new Error(`${route || 'home'}: missing shared navigation slots`);
+  }
+  out = out.replace(desktopNav, `<div class="nav-links">${BLOCK('primary-nav', links)}</div>`);
+  out = out.replace(mobileCta, (_, cta) => cta + BLOCK('mobile-nav', links));
   const navCta = out.indexOf('<a class="nav-cta"');
   if (navCta < 0) throw new Error(`${route || 'home'}: no .nav-cta to anchor the language switcher`);
   out = out.slice(0, navCta) + switcher(lang, route, 'bar') + out.slice(navCta);
