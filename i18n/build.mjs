@@ -21,9 +21,12 @@ const BASE = 'https://www.atlasjourneys.world';
 const STORAGE_KEY = 'atlas-lang';
 
 export const LANGS = {
-  en: { htmlLang: 'en', hreflang: 'en', ogLocale: 'en_US', name: 'English', group: 'Language', flag: 'us' },
-  es: { htmlLang: 'es', hreflang: 'es', ogLocale: 'es_LA', name: 'Español', group: 'Idioma', flag: 'es' },
-  pt: { htmlLang: 'pt-BR', hreflang: 'pt-BR', ogLocale: 'pt_BR', name: 'Português', group: 'Idioma', flag: 'br' },
+  en: { htmlLang: 'en', hreflang: 'en', ogLocale: 'en_US', name: 'English', group: 'Language', flag: 'us',
+    promo: { label: 'Promotions', kicker: 'Special offers', title: 'Ask about our current promotions.', text: 'Message Fidel with your dates and group size to see what is available.', cta: 'Ask about promotions', message: "Hi Fidel, I'd like to ask about your current promotions." } },
+  es: { htmlLang: 'es', hreflang: 'es', ogLocale: 'es_LA', name: 'Español', group: 'Idioma', flag: 'es',
+    promo: { label: 'Promociones', kicker: 'Ofertas especiales', title: 'Pregunta por nuestras promociones actuales.', text: 'Escríbele a Fidel con tus fechas y el tamaño del grupo para ver qué hay disponible.', cta: 'Consultar promociones', message: 'Hola Fidel, me gustaría consultar por tus promociones actuales.' } },
+  pt: { htmlLang: 'pt-BR', hreflang: 'pt-BR', ogLocale: 'pt_BR', name: 'Português', group: 'Idioma', flag: 'br',
+    promo: { label: 'Promoções', kicker: 'Ofertas especiais', title: 'Pergunte sobre as nossas promoções atuais.', text: 'Fale com o Fidel informando suas datas e o tamanho do grupo para ver o que está disponível.', cta: 'Perguntar sobre promoções', message: 'Olá, Fidel! Gostaria de saber sobre as promoções atuais.' } },
 };
 const TARGETS = ['es', 'pt'];
 
@@ -296,6 +299,13 @@ function switcher(lang, route, variant) {
   return BLOCK(`switch-${variant}`, `<div class="lang-switch lang-switch--${variant}" role="group" aria-label="${LANGS[lang].group}">${links}</div>`);
 }
 
+// Site-wide promotion banner. Copy lives in LANGS[lang].promo; it makes no claim about specific offers or prices.
+function promoBlock(lang) {
+  const p = LANGS[lang].promo;
+  const href = `https://wa.me/51942299829?text=${encodeURIComponent(p.message).replace(/'/g, '%27')}`;
+  return BLOCK('promo', `<aside class="promo-banner" aria-label="${p.label}"><div class="promo-inner shell"><div class="promo-copy"><p class="micro">${p.kicker}</p><p class="promo-title">${p.title}</p><p class="promo-text">${p.text}</p></div><a class="button dark" href="${href}" target="_blank" rel="noopener noreferrer">${p.cta} <span class="arrow">↗</span></a></div></aside>`);
+}
+
 function headBlock(lang, route) {
   const tags = [
     ...Object.entries(LANGS).map(([code, L]) => `<link rel="alternate" hreflang="${L.hreflang}" href="${urlFor(code, route)}">`),
@@ -317,6 +327,9 @@ function inject(html, lang, route) {
     .replace(/<html lang="[^"]*"/, `<html lang="${LANGS[lang].htmlLang}"`)
     .replace(/(<link rel="canonical" href=")[^"]*(")/, `$1${urlFor(lang, route)}$2`)
     .replace(/(<meta property="og:url" content=")[^"]*(")/, `$1${urlFor(lang, route)}$2`);
+  const header = out.indexOf('<header class="site-header">');
+  if (header < 0) throw new Error(`${route || 'home'}: no site header to anchor the promotion banner`);
+  out = out.slice(0, header) + promoBlock(lang) + out.slice(header);
   const navCta = out.indexOf('<a class="nav-cta"');
   if (navCta < 0) throw new Error(`${route || 'home'}: no .nav-cta to anchor the language switcher`);
   out = out.slice(0, navCta) + switcher(lang, route, 'bar') + out.slice(navCta);

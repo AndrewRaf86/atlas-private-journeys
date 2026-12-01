@@ -47,6 +47,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     let placement = 'content';
     if (link.closest('.mobile-whatsapp')) placement = 'mobile_fixed';
+    else if (link.closest('.promo-banner')) placement = 'promo';
     else if (link.closest('.site-menu')) placement = 'mobile_menu';
     else if (link.closest('header')) placement = 'header';
     else if (link.closest('.hero, .page-hero')) placement = 'hero';
