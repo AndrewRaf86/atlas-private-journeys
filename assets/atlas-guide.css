@@ -41,3 +41,7 @@
   .guide-answer { font-size: 1.13rem; }
   .travel-guide section { margin-top: 48px; }
 }
+.guide-figure { margin-block: 28px; }
+.guide-figure img { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
+.guide-figure figcaption { margin-top: 10px; font-size: .83rem; line-height: 1.5; }
+.guide-figure figcaption a { text-decoration: underline; }

@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const root = new URL('../', import.meta.url);
-const routes = ['', 'lima-airport-transfer', 'private-guide-lima', 'lima-bachelor-party',
+const routes = ['', 'lima-airport-transfer', 'brazil-airport-transfer', 'private-guide-lima', 'lima-bachelor-party',
   'brazil-private-journeys', 'brazil-bachelor-party', 'nightlife-solo-travel', 'privacy-policy', 'terms-of-service', 'cancellation-policy'];
 const read = (file) => fs.readFileSync(new URL(file, root), 'utf8');
 const text = (html) => html.replace(/<[^>]*>/g, '').replace(/&amp;/g, '&')
@@ -82,8 +82,9 @@ test('the travel guide is discoverable from home and each commercial service pag
   const guide = read('nightlife-solo-travel/index.html');
   for (const route of ['lima-airport-transfer', 'private-guide-lima', 'lima-bachelor-party',
     'brazil-private-journeys', 'brazil-bachelor-party']) assert(guide.includes(`href="/${route}"`));
-  assert(guide.includes('id="passport-bros"'));
+  assert(guide.includes('id="before-you-go-out"') && guide.includes('id="rio-evening"'));
+  assert((guide.match(/passport bros/gi) || []).length === 2, 'passport bros appears only in one FAQ (visible and schema)');
   assert(guide.includes('https://www.atlasjourneys.world/#organization'));
   assert(!/aggregateRating|ratingValue|reviewCount|"@type":"Person"/.test(guide));
-  assert(guide.includes('not a dating or matchmaking service'));
+  assert(guide.includes('does not arrange dates, matchmaking or introductions'));
 });
