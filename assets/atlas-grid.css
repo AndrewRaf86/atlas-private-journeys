@@ -567,3 +567,11 @@ details.site-menu:not([open]) .site-menu-panel { display: none; }
 
 .hero-image img.pos-faces { object-position: 17% 40%; }
 @media (max-width: 700px) { .hero-image img.pos-faces { object-position: 38% 40%; } }
+
+/* Landscape hero photo: show the whole picture on a matching purple ground */
+.hero-image.fit-wide { background: #2b0d5e; display: flex; align-items: center; }
+.hero-image.fit-wide img { width: 100%; height: auto; max-height: 100%; object-fit: contain; }
+@media (max-width: 700px) {
+  .hero-mosaic:has(.fit-wide) { min-height: 0; grid-template-rows: auto; }
+  .hero-image.fit-wide:first-child { grid-row: 1; min-height: 0; padding-block: 10px; }
+}
