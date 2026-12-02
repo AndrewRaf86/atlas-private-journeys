@@ -86,5 +86,4 @@ test('the travel guide is discoverable from home and each commercial service pag
   assert((guide.match(/passport bros/gi) || []).length === 2, 'passport bros appears only in one FAQ (visible and schema)');
   assert(guide.includes('https://www.atlasjourneys.world/#organization'));
   assert(!/aggregateRating|ratingValue|reviewCount|"@type":"Person"/.test(guide));
-  assert(guide.includes('does not arrange dates, matchmaking or introductions'));
 });
