@@ -223,6 +223,15 @@ details.site-menu:not([open]) .site-menu-panel { display: none; }
 .hero-image:hover img { scale: 1.025; }
 .hero-image--paracas img { position: absolute; inset: 0; width: 100%; object-position: 50% 78%; }
 .hero-image--paracas .image-tag { left: auto; right: 0; border-right: 0; border-left: var(--line); }
+.hero .hero-mosaic:has(.hero-image--guests) { grid-template: minmax(0, 1fr) auto / 1fr; }
+.hero .hero-image--paracas:first-child { grid-area: 1 / 1; border-bottom: var(--line); }
+.hero .hero-image--guests:nth-child(2) { grid-area: 2 / 1; border: 0; }
+.hero .hero-image--guests img { display: block; width: 100%; height: auto; scale: 1; }
+@media (min-width: 701px) and (max-width: 1240px) {
+  .hero .hero-mosaic:has(.hero-image--guests) { min-height: 0; grid-template: auto / 2fr 3fr; }
+  .hero .hero-image--paracas:first-child { border: 0; border-right: var(--line); }
+  .hero .hero-image--guests:nth-child(2) { grid-area: 1 / 2; }
+}
 .image-tag {
   position: absolute;
   left: 0;
